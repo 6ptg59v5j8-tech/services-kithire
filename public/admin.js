@@ -58,11 +58,12 @@ function exHireView(v){
  '<label>Item name<input data-sale-field="name" value="'+esc(x.name||'')+'" placeholder="e.g. Lighting stand"></label>'+
  '<label>Sale price<input data-sale-field="price" value="'+esc(x.price||'')+'" placeholder="e.g. £45"></label>'+
  '<label>Condition<input data-sale-field="condition" value="'+esc(x.condition||'')+'" placeholder="e.g. Good used condition"></label>'+
- '<label>Photo URL<input data-sale-field="image_url" value="'+esc(x.image_url||'')+'" placeholder="/api/media/uploads/..."></label>'+
+ '<label>Photo URL<input data-sale-field="image_url" value="'+esc(x.image_url||'')+'" placeholder="/api/media/uploads/..."></label><input type="file" accept="image/*" hidden data-sale-file="'+i+'"><button type="button" class="admin-action" data-sale-upload="'+i+'">Upload photo</button>'+
  '<label class="wide">Description<textarea data-sale-field="description">'+esc(x.description||'')+'</textarea></label>'+
  '<button type="button" class="admin-action danger" data-sale-remove="'+i+'">Remove listing</button></div>').join('');
  v.innerHTML=panel('Ex-Hire Sales','<form id="exhire-form" class="admin-form"><div class="notice">Control whether the Ex-Hire Sales section appears on the public website. Listings remain saved when hidden.</div><label><input type="checkbox" name="enabled" '+(enabled?'checked':'')+'> Show Ex-Hire Sales on the public website</label><div id="exhire-list">'+(rows||'<p class="muted">No sale listings added yet.</p>')+'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="admin-action" id="add-sale">＋ Add sale listing</button><button class="button button-dark">Save Ex-Hire Sales <span>↗</span></button></div><p id="exhire-feedback" class="form-feedback" role="status"></p></form>');
  const list=$('#exhire-list');
+ list.querySelectorAll('[data-sale-upload]').forEach(button=>{const i=Number(button.dataset.saleUpload);const input=list.querySelector('[data-sale-file="'+i+'"]');button.onclick=()=>input.click();input.onchange=async()=>{if(!input.files[0])return;button.disabled=true;button.textContent='Uploading…';try{exHireSales[i].image_url=await upload(input.files[0]);exHireView(v)}catch(err){$('#exhire-feedback').textContent=err.message;button.disabled=false;button.textContent='Upload photo'}}});
  $('#add-sale').onclick=()=>{exHireSales.push({name:'',price:'',condition:'',description:'',image_url:''});exHireView(v)};
  list.onclick=e=>{const b=e.target.closest('[data-sale-remove]');if(!b)return;exHireSales.splice(Number(b.dataset.saleRemove),1);exHireView(v)};
  list.oninput=e=>{const row=e.target.closest('[data-sale-row]');if(!row)return;exHireSales[Number(row.dataset.saleRow)][e.target.dataset.saleField]=e.target.value};
